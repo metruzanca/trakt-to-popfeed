@@ -26,7 +26,7 @@ function normalizeOrigin(value: string | undefined): string {
  * URL in the environment, so there is nothing for the app to configure.
  */
 async function resolveMetadataOrigin(): Promise<string> {
-  for (const key of ['APP_ORIGIN', 'VITE_DOMAIN', 'URL', 'DEPLOY_PRIME_URL', 'CF_PAGES_URL', 'VERCEL_PROJECT_PRODUCTION_URL']) {
+  for (const key of ['APP_ORIGIN', 'DEPLOY_PRIME_URL', 'URL', 'CF_PAGES_URL', 'VERCEL_PROJECT_PRODUCTION_URL']) {
     const origin = normalizeOrigin(process.env[key]);
     if (origin && !origin.startsWith('http://localhost') && !origin.startsWith('http://127.0.0.1')) {
       return origin;

@@ -37,7 +37,7 @@ export function Header() {
               <path d="m15.5 16.5 1.5 1.5 2.5-3" />
             </svg>
           </span>
-          <span class="tracking-tight">
+          <span class="hidden tracking-tight min-[430px]:inline">
             Popfeed <span class="text-gradient">Importer</span>
           </span>
         </A>

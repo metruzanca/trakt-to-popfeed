@@ -495,7 +495,7 @@ export function buildImportPlan(exported: NormalizedExport, existing: ExistingSt
       rkey: rkeyFromUri(existingItem.rec.uri),
       uri: existingItem.rec.uri,
       group: 'Updates & moves',
-      title: asString(existingItem.rec.value.title) ?? asString(asRecord(existingItem.rec.value)?.title) ?? 'List item',
+      title: asString(existingItem.rec.value.title) ?? 'List item',
       summary,
       record,
       before: cloneRecord(existingItem.rec.value),

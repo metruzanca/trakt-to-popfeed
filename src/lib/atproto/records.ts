@@ -109,12 +109,12 @@ export function createImportApi(client: Client, repo: string): ImportApi {
         },
       });
       if (!res.ok) {
-        if (res.data.error === 'InvalidRequest' && /record.*(?:not found|does not exist)/i.test(res.data.message ?? '')) {
-          throw new ImportRequestError('This item was changed or removed since the dry run. Run the dry run again.', {
-            retryable: false,
-            status: res.status,
-            code: res.data.error,
-          });
+        const detail = res.data.message ?? '';
+        if (/cid|swap|changed since|record.*(?:not found|does not exist)/i.test(detail)) {
+          throw new ImportRequestError(
+            'This item was changed or removed since the dry run. Run the dry run again to see the current version.',
+            { retryable: false, status: res.status, code: res.data.error },
+          );
         }
         throw toImportError(res.status, res.data);
       }
