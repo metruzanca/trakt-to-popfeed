@@ -66,7 +66,12 @@ function oauthMetadataPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [oauthMetadataPlugin(), devtools(), solidPlugin(), tailwindcss()],
+  plugins: [
+    ...(process.env.VITEST ? [] : [oauthMetadataPlugin()]),
+    devtools(),
+    solidPlugin(),
+    tailwindcss(),
+  ],
   server: {
     // Binding all interfaces keeps the dev server reachable over Tailscale.
     // OAuth loopback still expects the page at http://127.0.0.1:3000.
