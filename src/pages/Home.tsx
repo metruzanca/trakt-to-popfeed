@@ -322,7 +322,7 @@ function SignedInImporter(props: { session: SessionProfile }) {
       <Show when={phase() === 'idle'}>
         <Show when={error()}>
           <div class="mb-4 rounded-2xl border border-rose-500/25 bg-rose-500/[0.07] p-4 dark:border-rose-400/20 dark:bg-rose-400/[0.06]" role="alert">
-            <p class="text-sm font-semibold text-rose-800 dark:text-rose-200">The export could not be read</p>
+            <p class="text-sm font-semibold text-rose-800 dark:text-rose-200">Could not prepare the dry run</p>
             <p class="mt-1 text-sm leading-relaxed text-rose-700/90 dark:text-rose-300/90">{error()}</p>
           </div>
         </Show>
