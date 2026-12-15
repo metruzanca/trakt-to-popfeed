@@ -47,9 +47,9 @@ export function Results(props: {
 
   const createdGroups = () => groupActions(created(), (action) => action.group);
   const tabs = (): { id: Tab; label: string; count: number }[] => [
-    { id: 'created', label: 'Created records', count: created().length },
-    { id: 'updated', label: 'Updated records', count: updated().length },
-    { id: 'failed', label: 'Not written', count: failed().length },
+    { id: 'created', label: 'Added', count: created().length },
+    { id: 'updated', label: 'Updated', count: updated().length },
+    { id: 'failed', label: 'Not added', count: failed().length },
   ];
   const allDone = () => failed().length === 0 && props.plan.actions.length > 0;
   const accountUrl = () => pdslsUrl(`at://${props.plan.did}/social.popfeed.feed.listItem`);
@@ -66,14 +66,14 @@ export function Results(props: {
           <div>
             <Eyebrow label={allDone() ? 'Import complete' : 'Import finished with issues'} />
             <h2 id="results-title" class="mt-2 text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-              {allDone() ? 'Your records are live' : 'Some records still need attention'}
+              {allDone() ? 'Your import is complete' : 'Some items could not be added'}
             </h2>
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {allDone()
-                ? `${created().length} ${created().length === 1 ? 'record was' : 'records were'} created${
+                ? `${created().length} new ${created().length === 1 ? 'entry was' : 'entries were'} added${
                     updated().length > 0 ? ` and ${updated().length} existing ${updated().length === 1 ? 'item was' : 'items were'} updated` : ''
-                  } in your atproto account. ${props.plan.stats.skipped} skipped ${props.plan.stats.skipped === 1 ? 'entry was' : 'entries were'} left untouched.`
-                : 'Records that were written are listed below. Nothing was deleted. Retry the remaining actions, or sign in again first if your session expired.'}
+                  } in your Popfeed library. ${props.plan.stats.skipped} skipped ${props.plan.stats.skipped === 1 ? 'entry was' : 'entries were'} left untouched.`
+                : 'Everything that was added is listed below. Nothing was deleted. Retry the remaining items, or sign in again first if your session expired.'}
             </p>
           </div>
           <a href={accountUrl()} target="_blank" rel="noopener noreferrer" class="btn-secondary shrink-0">
@@ -88,7 +88,7 @@ export function Results(props: {
 
         <div class="mt-6 grid gap-3 sm:grid-cols-4">
           <div class="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-4 dark:border-emerald-400/15 dark:bg-emerald-400/[0.06]">
-            <p class="section-label text-emerald-700 dark:text-emerald-300">Created</p>
+            <p class="section-label text-emerald-700 dark:text-emerald-300">Added</p>
             <p class="mt-1 text-3xl font-black tabular-nums text-slate-900 dark:text-white">{created().length}</p>
           </div>
           <div class="rounded-2xl border border-sky-500/20 bg-sky-500/[0.06] p-4 dark:border-sky-400/15 dark:bg-sky-400/[0.06]">
@@ -102,7 +102,7 @@ export function Results(props: {
                 : 'border-slate-200/70 bg-slate-500/[0.04] dark:border-white/10 dark:bg-white/[0.03]'
             }`}
           >
-            <p class={`section-label ${failed().length > 0 ? 'text-rose-700 dark:text-rose-300' : ''}`}>Not written</p>
+            <p class={`section-label ${failed().length > 0 ? 'text-rose-700 dark:text-rose-300' : ''}`}>Not added</p>
             <p class="mt-1 text-3xl font-black tabular-nums text-slate-900 dark:text-white">{failed().length}</p>
           </div>
           <div class="rounded-2xl border border-slate-200/70 bg-slate-500/[0.04] p-4 dark:border-white/10 dark:bg-white/[0.03]">
@@ -117,16 +117,16 @@ export function Results(props: {
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p class="text-sm font-semibold text-rose-800 dark:text-rose-200">
-                {failed().length} {failed().length === 1 ? 'record was' : 'records were'} not written
+                {failed().length} {failed().length === 1 ? 'item could' : 'items could'} not be added
               </p>
               <p class="mt-1 text-xs leading-relaxed text-rose-700/80 dark:text-rose-300/80">
                 {props.result?.aborted
                   ? props.result.abortMessage ?? 'The import stopped because the session was rejected.'
-                  : 'These actions did not succeed. Retrying sends only the failed actions again with the same record keys.'}
+                  : 'These items did not go through. Retrying only tries these items again.'}
               </p>
             </div>
             <button type="button" class="btn-primary" disabled={props.retrying} onClick={retryFailed}>
-              {props.retrying ? 'Retrying…' : `Retry ${failed().length} failed`}
+              {props.retrying ? 'Retrying…' : `Retry ${failed().length}`}
             </button>
           </div>
         </div>
@@ -161,7 +161,7 @@ export function Results(props: {
 
       <Show when={tab() === 'created'}>
         <div class="space-y-3" role="tabpanel" aria-label="Created records">
-          <Show when={created().length > 0} fallback={<EmptyPanel text="No new records were created." />}>
+          <Show when={created().length > 0} fallback={<EmptyPanel text="No new items were added." />}>
             <For each={createdGroups()}>
               {(group) => <ActionGroup group={group.group} actions={group.actions} states={props.states} />}
             </For>
@@ -171,15 +171,15 @@ export function Results(props: {
 
       <Show when={tab() === 'updated'}>
         <div class="space-y-3" role="tabpanel" aria-label="Updated records">
-          <Show when={updated().length > 0} fallback={<EmptyPanel text="No existing records were updated." />}>
+          <Show when={updated().length > 0} fallback={<EmptyPanel text="No existing items were updated." />}>
             <ActionGroup group="Updated & moved" actions={updated()} states={props.states} />
           </Show>
         </div>
       </Show>
 
       <Show when={tab() === 'failed'}>
-        <div class="space-y-3" role="tabpanel" aria-label="Records not written">
-          <Show when={failed().length > 0} fallback={<EmptyPanel text="Everything was written. There are no failures." />}>
+        <div class="space-y-3" role="tabpanel" aria-label="Items not added">
+          <Show when={failed().length > 0} fallback={<EmptyPanel text="Everything was imported. There are no failures." />}>
             <div class="card overflow-hidden">
               <ul class="divide-y divide-slate-200/70 dark:divide-white/[0.06]">
                 <For each={failed()}>
@@ -195,8 +195,8 @@ export function Results(props: {
         <div class="min-w-0">
           <p class="text-sm font-semibold text-slate-900 dark:text-white">Done with this export?</p>
           <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Uploading another export runs a fresh dry run against your current library, so records written here are
-            skipped automatically.
+            Uploading another export builds a fresh preview from your current library, so anything already imported
+            is skipped automatically.
           </p>
         </div>
         <button type="button" class="btn-secondary" disabled={props.retrying} onClick={() => props.onReset()}>

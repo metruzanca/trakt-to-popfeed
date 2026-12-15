@@ -77,7 +77,7 @@ export function UploadCard(props: { handle: string; onFile: (file: File) => void
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-emerald-500" aria-hidden="true">
               <path d="M20 6 9 17l-5-5" />
             </svg>
-            Dry run before any write
+            Preview before anything changes
           </span>
           <span class="inline-flex items-center gap-1.5">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-emerald-500" aria-hidden="true">
@@ -89,7 +89,7 @@ export function UploadCard(props: { handle: string; onFile: (file: File) => void
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-emerald-500" aria-hidden="true">
               <path d="M20 6 9 17l-5-5" />
             </svg>
-            Written straight to your PDS
+            Saved straight to your atproto account
           </span>
         </div>
       </div>

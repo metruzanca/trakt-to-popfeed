@@ -1,4 +1,4 @@
-# Popfeed Importer
+# Trakt to Popfeed Importer
 
 Turn a Trakt data export into Popfeed records in your own atproto account. Upload the ZIP, review a dry run of every record that would be created or updated, approve it, and watch the records land in your PDS.
 

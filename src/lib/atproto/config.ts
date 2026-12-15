@@ -61,7 +61,7 @@ export function buildClientMetadata(origin: string): OAuthClientMetadata {
   const base = origin.replace(/\/+$/, '');
   return {
     client_id: `${base}${CLIENT_METADATA_PATH}`,
-    client_name: 'Popfeed Importer',
+    client_name: 'Trakt to Popfeed Importer',
     client_uri: base,
     redirect_uris: [`${base}${CALLBACK_PATH}`],
     scope: OAUTH_SCOPE,

@@ -220,7 +220,7 @@ describe('executePlan', () => {
     });
 
     expect(result.aborted).toBe(true);
-    expect(result.abortMessage).toMatch(/Session rejected the write/);
+    expect(result.abortMessage).toMatch(/session was rejected/i);
     // Only the successful first call and the rejected second call reached the API.
     expect(calls).toBe(2);
     const statuses = [...recorder.states.values()].map((state) => state.status);

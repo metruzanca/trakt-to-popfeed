@@ -137,7 +137,7 @@ export async function executePlan(
     }
 
     if (result.auth) {
-      const message = `Session rejected the write (${result.message}). Sign in again, then rerun the dry run.`;
+      const message = `Your session was rejected (${result.message}). Sign in again, then preview the import again.`;
       for (let rest = stepIndex; rest < steps.length; rest += 1) {
         for (const action of steps[rest]!.actions) {
           options.onState?.(action.id, { status: 'blocked', error: message });

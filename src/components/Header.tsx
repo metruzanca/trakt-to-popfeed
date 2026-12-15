@@ -29,16 +29,18 @@ export function Header() {
   return (
     <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-[#060a13]/70">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
-        <A href="/" class="group flex shrink-0 items-center gap-2.5 font-bold text-slate-900 dark:text-white">
+        <A href="/" aria-label="Trakt to Popfeed Importer home" class="group flex shrink-0 items-center gap-2.5 font-bold text-slate-900 dark:text-white">
           <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-[0_4px_14px_-4px_rgb(37_99_235_/_0.6)] transition-transform group-hover:scale-105">
-            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5z" />
-              <path d="M8 8.5h8M8 12h8M8 15.5h4" />
-              <path d="m15.5 16.5 1.5 1.5 2.5-3" />
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 8h13" />
+              <path d="m14 5 3 3-3 3" />
+              <path d="M20 16H7" />
+              <path d="m10 13-3 3 3 3" />
             </svg>
           </span>
           <span class="hidden tracking-tight sm:inline">
-            Popfeed <span class="text-gradient">Importer</span>
+            Trakt <span class="font-semibold text-slate-400 dark:text-slate-500">to</span>{' '}
+            <span class="text-gradient">Popfeed</span>
           </span>
         </A>
 

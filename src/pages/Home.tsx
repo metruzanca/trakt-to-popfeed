@@ -21,7 +21,7 @@ import { readTraktZip } from '../lib/trakt/readZip';
 
 type Phase = 'idle' | 'working' | 'planned' | 'importing' | 'done';
 
-const STEP_LABELS = ['Upload', 'Review dry run', 'Import', 'Done'];
+const STEP_LABELS = ['Upload', 'Preview', 'Import', 'Done'];
 
 function scrollToTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -30,7 +30,7 @@ function scrollToTop() {
 function friendlyError(error: unknown): string {
   if (error instanceof Error && error.message) {
     if (/failed to fetch|networkerror|load failed/i.test(error.message)) {
-      return 'Could not reach your PDS. Check your connection and try again.';
+      return 'Could not reach your atproto account. Check your connection and try again.';
     }
     return error.message;
   }
@@ -41,17 +41,17 @@ function Hero(props: { compact?: boolean }) {
   return (
     <section class={`relative ${props.compact ? 'pb-7 pt-8 sm:pt-10' : 'pb-10 pt-12 sm:pb-14 sm:pt-16'}`}>
       <div class="max-w-3xl">
-        <Eyebrow label="Trakt export → Popfeed" />
+        <Eyebrow label="Trakt → atproto → Popfeed" />
         <h1
           class={`mt-3 font-black tracking-tight text-slate-900 dark:text-white ${
             props.compact ? 'text-3xl sm:text-4xl' : 'text-4xl leading-[1.05] sm:text-6xl'
           }`}
         >
-          Bring your watch history into <span class="text-gradient">Popfeed</span>.
+          Trakt to <span class="text-gradient">Popfeed</span> Importer
         </h1>
         <p class={`mt-4 leading-relaxed text-slate-600 dark:text-slate-300 ${props.compact ? 'max-w-2xl text-sm' : 'max-w-2xl text-base sm:text-lg'}`}>
-          Upload your Trakt export, see every Popfeed record that would be created or updated, then approve it. Records
-          are written straight to your own atproto account.
+          Upload your Trakt export, preview everything that will be added or updated in Popfeed, then approve it.
+          Your watch history goes straight into your own atproto account.
         </p>
       </div>
     </section>
@@ -157,10 +157,11 @@ function LoggedOutLanding() {
               <circle cx="12" cy="12" r="3" />
             </svg>
           </span>
-          <h2 class="mt-4 text-base font-bold text-slate-900 dark:text-white">Review the dry run</h2>
+          <h2 class="mt-4 text-base font-bold text-slate-900 dark:text-white">Preview before importing</h2>
           <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            See every record before it exists. Existing Popfeed items are matched by TMDb and IMDb IDs, episodes are
-            merged without removing any, and duplicates are skipped.
+            See everything that will be added or updated before anything changes. Existing items in your Popfeed
+            library are recognized automatically, missing episodes are filled in without removing any, and duplicates
+            are skipped.
           </p>
         </div>
         <div class="card p-5">
@@ -172,8 +173,8 @@ function LoggedOutLanding() {
           </span>
           <h2 class="mt-4 text-base font-bold text-slate-900 dark:text-white">Approve, then it's yours</h2>
           <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Records go straight into your own PDS through OAuth. The importer asks only for Popfeed create and update
-            access. No backend, no tracking, no deletes.
+            Everything goes straight into your own atproto account after you approve. No backend, no tracking, no
+            deletes, and only the permissions needed for Popfeed.
           </p>
         </div>
       </div>
@@ -240,7 +241,7 @@ function SignedInImporter(props: { session: SessionProfile }) {
       const client = authedClient(currentAgent);
       const existing = await loadExistingState(client, currentAgent.sub);
 
-      setBusyLabel('Building the dry run…');
+      setBusyLabel('Putting together your preview…');
       const nextPlan = buildImportPlan(exported, existing, {
         did: currentAgent.sub,
         handle: props.session.handle,
@@ -322,7 +323,7 @@ function SignedInImporter(props: { session: SessionProfile }) {
       <Show when={phase() === 'idle'}>
         <Show when={error()}>
           <div class="mb-4 rounded-2xl border border-rose-500/25 bg-rose-500/[0.07] p-4 dark:border-rose-400/20 dark:bg-rose-400/[0.06]" role="alert">
-            <p class="text-sm font-semibold text-rose-800 dark:text-rose-200">Could not prepare the dry run</p>
+            <p class="text-sm font-semibold text-rose-800 dark:text-rose-200">Could not prepare your preview</p>
             <p class="mt-1 text-sm leading-relaxed text-rose-700/90 dark:text-rose-300/90">{error()}</p>
           </div>
         </Show>
@@ -334,7 +335,8 @@ function SignedInImporter(props: { session: SessionProfile }) {
           <div class="spinner h-10 w-10" />
           <p class="mt-5 text-base font-semibold text-slate-900 dark:text-white">{busyLabel()}</p>
           <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-            Nothing has been written yet. Reading your existing library is the last step before the dry run appears.
+            Nothing has been changed yet. Reading your current Popfeed library is the last step before your preview
+            appears.
           </p>
         </div>
       </Show>
@@ -366,7 +368,7 @@ function SignedInImporter(props: { session: SessionProfile }) {
 
       <Show when={phase() === 'idle' && !error()}>
         <p class="mt-4 text-center text-xs text-slate-400 dark:text-slate-500">
-          Your PDS is read to avoid duplicates. The export file itself is never uploaded or stored.
+          Your Popfeed library is checked so nothing gets duplicated. The export file itself is never uploaded or stored.
         </p>
       </Show>
     </main>

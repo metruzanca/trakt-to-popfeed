@@ -119,7 +119,7 @@ export default function Login() {
                 <span class="font-semibold text-slate-900 dark:text-white">{profile()!.handle}</span>.
               </p>
               <A href="/" class="btn-primary mt-5">
-                Go to the importer
+                Open Trakt to Popfeed Importer
               </A>
             </div>
           }
@@ -142,9 +142,9 @@ export default function Login() {
                 <Eyebrow label="atproto OAuth" />
                 <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Sign in with atproto</h1>
                 <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  Enter your handle (e.g. <span class="font-mono">alice.bsky.social</span>). You'll authorize the importer
-                  at your own provider. It asks only for permission to create and update Popfeed records: no posts, no
-                  deletes, no access to anything else.
+                  Enter your handle (e.g. <span class="font-mono">alice.bsky.social</span>). You'll authorize the Trakt
+                  to Popfeed importer at your own provider. It asks only for permission to create and update Popfeed
+                  records: no posts, no deletes, no access to anything else.
                 </p>
                 <form class="mt-6 space-y-4" onSubmit={submit}>
                   <Field label="Handle">

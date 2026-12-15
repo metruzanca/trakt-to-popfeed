@@ -19,7 +19,7 @@ function Root(props: { children?: JSX.Element }) {
       <ToastContainer />
       <footer class="hairline mt-16">
         <div class="mx-auto max-w-6xl space-y-1.5 px-4 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
-          <p>Your records live in your own atproto account. The importer has no backend and stores no copy of your export.</p>
+          <p>Trakt to Popfeed Importer has no backend and stores no copy of your export. Your records live in your own atproto account.</p>
         </div>
       </footer>
     </div>

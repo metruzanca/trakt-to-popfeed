@@ -111,7 +111,7 @@ describe('browser import transport', () => {
       name: 'ImportRequestError',
       retryable: false,
       auth: false,
-      message: expect.stringMatching(/changed or removed since the dry run/),
+      message: expect.stringMatching(/changed or was removed after the preview/),
     });
   });
 

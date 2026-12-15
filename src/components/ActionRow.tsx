@@ -6,11 +6,11 @@ import { CopyButton, JsonDetails } from './JsonDetails';
 import { Pill } from './ui';
 
 const STATUS_META: Record<ActionStatus, { label: string; tone: 'slate' | 'green' | 'rose' | 'amber' }> = {
-  planned: { label: 'Planned', tone: 'slate' },
-  created: { label: 'Created', tone: 'green' },
+  planned: { label: 'New', tone: 'slate' },
+  created: { label: 'Added', tone: 'green' },
   updated: { label: 'Updated', tone: 'green' },
-  failed: { label: 'Failed', tone: 'rose' },
-  blocked: { label: 'Not written', tone: 'amber' },
+  failed: { label: 'Not added', tone: 'rose' },
+  blocked: { label: 'Not added', tone: 'amber' },
 };
 
 function shortCollection(collection: string): string {
@@ -23,8 +23,11 @@ export function ActionRow(props: {
   showUri?: boolean;
 }) {
   const status = () => props.state?.status ?? 'planned';
-  const meta = () => STATUS_META[status()];
   const isUpdate = () => props.action.kind === 'updateListItem';
+  const meta = () =>
+    status() === 'planned'
+      ? { label: isUpdate() ? 'Will update' : 'New', tone: 'slate' as const }
+      : STATUS_META[status()];
   const isDone = () => status() === 'created' || status() === 'updated';
   const episodeDetail = () => {
     const action = props.action;
@@ -84,7 +87,7 @@ export function ActionRow(props: {
 
           <Show when={status() === 'failed' || status() === 'blocked'}>
             <p class="mt-2 rounded-lg bg-rose-500/10 px-3 py-2 text-xs leading-relaxed text-rose-700 dark:bg-rose-400/10 dark:text-rose-300" role="alert">
-              {props.state?.error ?? 'This record was not written.'}
+              {props.state?.error ?? 'This record was not added.'}
             </p>
           </Show>
 

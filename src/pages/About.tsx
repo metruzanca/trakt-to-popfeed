@@ -26,11 +26,11 @@ export default function About() {
       <section class="pb-8 pt-10 sm:pt-14">
         <Eyebrow label="About" />
         <h1 class="mt-3 text-4xl font-black tracking-tight text-slate-900 dark:text-white sm:text-5xl">
-          How the importer <span class="text-gradient">works</span>.
+          How the <span class="text-gradient">Trakt to Popfeed</span> importer works.
         </h1>
         <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
-          Popfeed Importer is a static single-page app that turns a Trakt data export into Popfeed records in your own
-          atproto account. It has no backend, no database, and no analytics.
+          Trakt to Popfeed Importer is a static single-page app that turns a Trakt data export into Popfeed records in
+          your own atproto account. It has no backend, no database, and no analytics.
         </p>
       </section>
 
@@ -39,14 +39,14 @@ export default function About() {
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">The export stays in your browser</h2>
           <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             Your Trakt ZIP is unzipped and parsed entirely in this tab. The file is never uploaded to the importer or to
-            any third party. Before a dry run is shown, the app reads your existing Popfeed records from your PDS so it
+            any third party. Before a preview is shown, the app reads your existing Popfeed records from your PDS so it
             can skip duplicates and merge newly watched episodes. Only when you approve does it send write requests to
             your PDS.
           </p>
         </section>
 
         <section class="card p-6">
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">What gets written</h2>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">What gets added</h2>
           <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
             Everything is a Popfeed record in the <code class="font-mono text-xs">social.popfeed.feed.*</code> namespace.
           </p>
@@ -87,7 +87,7 @@ export default function About() {
               <li class="flex gap-2.5">
                 <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" />
                 <span>
-                  Updates compare-and-swap against the record version shown in the dry run. If you edit that item in
+                  Updates compare-and-swap against the record version shown in the preview. If you edit that item in
                   Popfeed first, the update fails instead of overwriting your change.
                 </span>
               </li>
@@ -97,7 +97,7 @@ export default function About() {
           <section class="card p-6">
             <h2 class="text-lg font-bold text-slate-900 dark:text-white">What is left out</h2>
             <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
-              These are listed in the dry run under "Not imported" with counts, so nothing disappears silently.
+              These are listed in the preview under "Not imported" with counts, so nothing disappears silently.
             </p>
             <ul class="mt-3 space-y-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               <For each={EXCLUDED}>

@@ -113,7 +113,7 @@ export function createImportApi(client: Client, repo: string): ImportApi {
         const detail = res.data.message ?? '';
         if (/cid|swap|changed since|record.*(?:not found|does not exist)/i.test(detail)) {
           throw new ImportRequestError(
-            'This item was changed or removed since the dry run. Run the dry run again to see the current version.',
+            'This item changed or was removed after the preview was made. Build a new preview to see the current version.',
             { retryable: false, status: res.status, code: res.data.error },
           );
         }

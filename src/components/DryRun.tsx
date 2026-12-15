@@ -84,19 +84,19 @@ export function DryRun(props: {
 
   const summary = () =>
     total() === 0
-      ? 'Nothing to write. Your Popfeed library already has everything this export contains.'
-      : `This will write ${props.plan.stats.creates} new ${props.plan.stats.creates === 1 ? 'record' : 'records'}${
+      ? 'Nothing to add. Your Popfeed library already has everything this export contains.'
+      : `This will add ${props.plan.stats.creates} new ${props.plan.stats.creates === 1 ? 'entry' : 'entries'}${
           props.plan.stats.updates > 0 ? ` and update ${props.plan.stats.updates} existing ${props.plan.stats.updates === 1 ? 'item' : 'items'}` : ''
-        } directly to your account. Nothing is deleted.`;
+        } in your Popfeed account. Nothing is deleted.`;
 
   return (
     <section class="space-y-5" aria-labelledby="dry-run-title">
       <div class="card p-6 sm:p-7">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <Eyebrow label="Dry run ready" />
+            <Eyebrow label="Import preview" />
             <h2 id="dry-run-title" class="mt-2 text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-              Review before anything is written
+              Review before anything changes
             </h2>
             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{summary()}</p>
           </div>
@@ -144,7 +144,7 @@ export function DryRun(props: {
         </div>
       </Show>
 
-      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Dry run sections">
+      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Import preview sections">
         <For each={tabs()}>
           {(item) => (
             <button
@@ -191,8 +191,9 @@ export function DryRun(props: {
             fallback={<EmptyTab text="No existing items need to be changed." />}
           >
             <div class="rounded-2xl border border-amber-500/20 bg-amber-500/[0.05] px-4 py-3 text-xs leading-relaxed text-amber-800 dark:border-amber-400/15 dark:bg-amber-400/[0.05] dark:text-amber-200">
-              Existing items are edited in place. Episodes already in your PDS are kept even when this export is older,
-              titles and artwork are left alone, and each write checks that the record has not changed since this dry run.
+              Existing items are updated in place. Episodes already in your library are kept even when this export is
+              older, titles and artwork are left alone, and each update checks that the item has not changed since this
+              preview was made.
             </div>
             <ActionGroup group="Updates & moves" actions={updateActions()} states={props.states} />
           </Show>
@@ -258,7 +259,7 @@ export function DryRun(props: {
           fallback={
             <div aria-live="polite">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">Writing to your PDS…</p>
+                <p class="text-sm font-semibold text-slate-900 dark:text-white">Saving to your account…</p>
                 <p class="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                   {done()} of {total()} records
                 </p>
@@ -273,7 +274,7 @@ export function DryRun(props: {
                 <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-blue-600 transition-all duration-300" style={{ width: `${percent()}%` }} />
               </div>
               <p class="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Keep this tab open until it finishes. Records are written in small batches; don't edit them in Popfeed
+                Keep this tab open until it finishes. Items are saved in small batches; don't edit them in Popfeed
                 while the import is running.
               </p>
             </div>
@@ -282,11 +283,11 @@ export function DryRun(props: {
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="min-w-0">
               <p class="text-sm font-semibold text-slate-900 dark:text-white">
-                {total() === 0 ? 'Nothing to import' : `Ready to write ${total()} ${total() === 1 ? 'record' : 'records'}`}
+                {total() === 0 ? 'Nothing to import' : `Ready to import ${total()} ${total() === 1 ? 'entry' : 'entries'}`}
               </p>
               <p class="mt-1 max-w-xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Writes go straight to your atproto account through OAuth. The importer only creates records and updates
-                existing list items; it cannot delete anything.
+                Everything goes straight to your atproto account through OAuth. New items are added and existing ones
+                only get missing episodes; nothing is deleted.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">

@@ -1,7 +1,7 @@
 {
   "name": "popfeed-importer",
   "version": "0.1.0",
-  "description": "Import your Trakt watch history into Popfeed records on your own atproto PDS.",
+  "description": "Trakt to Popfeed Importer: turn a Trakt export into Popfeed records on your own atproto PDS.",
   "type": "module",
   "packageManager": "pnpm@11.22.0",
   "license": "MIT",
