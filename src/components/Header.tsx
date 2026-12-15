@@ -31,11 +31,9 @@ export function Header() {
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
         <A href="/" aria-label="Trakt to Popfeed Importer home" class="group flex shrink-0 items-center gap-2.5 font-bold text-slate-900 dark:text-white">
           <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-[0_4px_14px_-4px_rgb(37_99_235_/_0.6)] transition-transform group-hover:scale-105">
-            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 8h13" />
-              <path d="m14 5 3 3-3 3" />
-              <path d="M20 16H7" />
-              <path d="m10 13-3 3 3 3" />
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m17 2-5 5-5-5" />
+              <rect width="20" height="15" x="2" y="7" rx="2" />
             </svg>
           </span>
           <span class="hidden tracking-tight sm:inline">
