@@ -74,7 +74,7 @@ Open the dev server at **http://127.0.0.1:3000**, not at a LAN or Tailscale addr
 
 `dist/` is a static site. It needs an SPA fallback for client routes (`/login`, `/oauth/callback`, `/about`); `vercel.json`, `netlify.toml`, `wrangler.jsonc`, and `public/_redirects` cover the common hosts.
 
-The OAuth client is identified by `${origin}/oauth-client-metadata.json`, where `origin` is whatever origin serves the app at runtime. The build generates that metadata file for the deployment it is building for. It detects the origin from host environment variables (`DEPLOY_PRIME_URL`, `URL`, `CF_PAGES_URL`, `VERCEL_PROJECT_PRODUCTION_URL`) or `public/CNAME`, and accepts `APP_ORIGIN` as an explicit override. The app bundle itself has no configured importer origin and never links back to the importer.
+The OAuth client is identified by `${origin}/oauth-client-metadata.json`, where `origin` is whatever origin serves the app at runtime. The build generates that metadata file for the deployment it is building for. It detects the origin from host environment variables (`RAILWAY_PUBLIC_DOMAIN`, `DEPLOY_PRIME_URL`, `URL`, `CF_PAGES_URL`, `VERCEL_PROJECT_PRODUCTION_URL`) or `public/CNAME`, and accepts `APP_ORIGIN` as an explicit override. On Railway, `RAILWAY_PUBLIC_DOMAIN` is used automatically. The app bundle itself has no configured importer origin and never links back to the importer.
 
 The requested scope is least-privilege: `atproto`, create access to `social.popfeed.feed.list`, `.log`, `.review`, and `.note`, and create plus update access to `.listItem`. No blob upload, delete, or Bluesky posting permission is requested.
 
