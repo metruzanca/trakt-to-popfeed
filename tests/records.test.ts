@@ -176,7 +176,7 @@ describe('reading existing Popfeed records', () => {
     expect(calls[1]!.options).toMatchObject({ params: { cursor: 'page2' } });
   });
 
-  test('loads all four collections in parallel and exposes pdsls links', async () => {
+  test('loads all five collections in parallel and exposes pdsls links', async () => {
     const { client, calls } = stubClient(
       async () => {
         throw new Error('unexpected post');
@@ -193,10 +193,11 @@ describe('reading existing Popfeed records', () => {
     const state = await loadExistingState(client, DID);
     expect(state.lists).toHaveLength(1);
     expect(state.items).toHaveLength(1);
+    expect(state.logs).toHaveLength(1);
     expect(state.reviews).toHaveLength(1);
     expect(state.notes).toHaveLength(1);
     expect(calls.map((call) => (call.options as { params: { collection: string } }).params.collection).sort()).toEqual(
-      [POPFEED.list, POPFEED.listItem, POPFEED.note, POPFEED.review].sort(),
+      [POPFEED.list, POPFEED.listItem, POPFEED.log, POPFEED.note, POPFEED.review].sort(),
     );
   });
 

@@ -11,11 +11,12 @@ export interface RepoRecord<T = Record<string, unknown>> {
 export interface ExistingState {
   lists: RepoRecord[];
   items: RepoRecord[];
+  logs: RepoRecord[];
   reviews: RepoRecord[];
   notes: RepoRecord[];
 }
 
-export type CreateActionKind = 'createList' | 'createListItem' | 'createReview' | 'createNote';
+export type CreateActionKind = 'createList' | 'createListItem' | 'createLog' | 'createReview' | 'createNote';
 export type ActionKind = CreateActionKind | 'updateListItem';
 
 export interface PlannedAction {

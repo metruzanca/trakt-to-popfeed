@@ -5,7 +5,7 @@ import { Eyebrow } from '../components/ui';
 
 const MAPPING = [
   ['Watched movies', 'List items in Watched Movies, dated from the last watch'],
-  ['Watched shows + history', 'One list item per show with deduplicated watchedEpisodes, split between Watched Shows and Currently Watching Shows'],
+  ['Watched shows + history', 'One list item per show with deduplicated watchedEpisodes, split between Watched Shows and Currently Watching Shows. Shows without a log or review get a historical social.popfeed.feed.log so Popfeed counts them as watched.'],
   ['Watchlist', 'List items in Movie Watchlist and Show Watchlist'],
   ['Ratings', 'Popfeed review records with the 1–10 Trakt rating'],
   ['Comments', 'Merged into the review for that work, or created as a Popfeed note when there is no rating'],
@@ -119,18 +119,20 @@ export default function About() {
               <p class="font-semibold text-slate-900 dark:text-white">OAuth scope</p>
               <p class="mt-1">
                 The importer requests <code class="font-mono text-xs">atproto</code> plus permission to create{' '}
-                <code class="font-mono text-xs">list</code>, <code class="font-mono text-xs">review</code>, and{' '}
-                <code class="font-mono text-xs">note</code> records, and to create and update{' '}
-                <code class="font-mono text-xs">listItem</code> records. It cannot delete records, upload blobs, or post
-                to Bluesky.
+                <code class="font-mono text-xs">list</code>, <code class="font-mono text-xs">log</code>,{' '}
+                <code class="font-mono text-xs">review</code>, and <code class="font-mono text-xs">note</code> records,
+                and to create and update <code class="font-mono text-xs">listItem</code> records. It cannot delete
+                records, upload blobs, or post to Bluesky.
               </p>
             </div>
             <div>
-              <p class="font-semibold text-slate-900 dark:text-white">No activity spam</p>
+              <p class="font-semibold text-slate-900 dark:text-white">Historical logs, not new activity</p>
               <p class="mt-1">
-                The importer does not create <code class="font-mono text-xs">social.popfeed.feed.log</code> records.
-                Imported history fills your Popfeed library, reviews, and notes without publishing a stream of old
-                watches to the activity feed.
+                Popfeed counts a show as watched when it has a log or review, even while it still sits in Currently
+                Watching Shows. Shows that lack both get a{' '}
+                <code class="font-mono text-xs">social.popfeed.feed.log</code> marked{' '}
+                <code class="font-mono text-xs">historical: true</code>, dated from the last Trakt watch. That backfills
+                the diary without emitting new feed activity. Shows already covered by a log or review are skipped.
               </p>
             </div>
             <div>

@@ -19,6 +19,7 @@ describe('OAuth client configuration', () => {
     expect(OAUTH_SCOPE).not.toContain('blob:');
     expect(OAUTH_SCOPE).toContain(`repo:${POPFEED.list}?action=create`);
     expect(OAUTH_SCOPE).toContain(`repo:${POPFEED.listItem}?action=create&action=update`);
+    expect(OAUTH_SCOPE).toContain(`repo:${POPFEED.log}?action=create`);
     expect(OAUTH_SCOPE).toContain(`repo:${POPFEED.review}?action=create`);
     expect(OAUTH_SCOPE).toContain(`repo:${POPFEED.note}?action=create`);
     expect(OAUTH_SCOPE).not.toContain('action=delete');

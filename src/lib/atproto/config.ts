@@ -10,6 +10,7 @@
 export const POPFEED = {
   list: 'social.popfeed.feed.list',
   listItem: 'social.popfeed.feed.listItem',
+  log: 'social.popfeed.feed.log',
   review: 'social.popfeed.feed.review',
   note: 'social.popfeed.feed.note',
 } as const;
@@ -20,6 +21,7 @@ export type PopfeedCollection = (typeof POPFEED)[keyof typeof POPFEED];
 export const READ_COLLECTIONS: readonly PopfeedCollection[] = [
   POPFEED.list,
   POPFEED.listItem,
+  POPFEED.log,
   POPFEED.review,
   POPFEED.note,
 ];
@@ -27,12 +29,14 @@ export const READ_COLLECTIONS: readonly PopfeedCollection[] = [
 /**
  * Least-privilege write scope. Popfeed records are plain repositories records;
  * no blobs, Bluesky posts, or deletes are needed. Existing list items are
- * updated in place to merge newly watched episodes.
+ * updated in place to merge newly watched episodes, and backfilled show logs
+ * make watched shows count as experienced in Popfeed.
  */
 export const OAUTH_SCOPE = [
   'atproto',
   `repo:${POPFEED.list}?action=create`,
   `repo:${POPFEED.listItem}?action=create&action=update`,
+  `repo:${POPFEED.log}?action=create`,
   `repo:${POPFEED.review}?action=create`,
   `repo:${POPFEED.note}?action=create`,
 ].join(' ');

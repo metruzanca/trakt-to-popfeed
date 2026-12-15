@@ -14,7 +14,7 @@ const DID = 'did:plc:testuser';
 function freshPlan(): ImportPlan {
   const exported = normalizeTrakt(readTraktZip(makeZip(makeExport())));
   let n = 0;
-  return buildImportPlan(exported, { lists: [], items: [], reviews: [], notes: [] }, {
+  return buildImportPlan(exported, { lists: [], items: [], logs: [], reviews: [], notes: [] }, {
     did: DID,
     now: '2025-01-01T00:00:00.000Z',
     nextRkey: () => `rk${String(++n).padStart(4, '0')}`,
@@ -111,13 +111,14 @@ describe('executePlan', () => {
       onProgress: (done, total) => progress.push([done, total]),
     });
 
-    expect(result).toEqual({ aborted: false, attempted: 21 });
+    expect(result).toEqual({ aborted: false, attempted: 23 });
     expect(api.calls.map((call) => [call.type, call.actionIds.length])).toEqual([
       ['createBatch', 5],
       ['createBatch', 1],
       ['createBatch', 5],
       ['createBatch', 5],
-      ['createBatch', 4],
+      ['createBatch', 5],
+      ['createBatch', 1],
       ['update', 1],
     ]);
 
@@ -128,7 +129,7 @@ describe('executePlan', () => {
     // No batch mixes list creation with list items.
     expect(api.calls[2]!.writes!.every((write) => write.collection !== POPFEED.list)).toBe(true);
 
-    const updateCall = api.calls[5]!.update!;
+    const updateCall = api.calls[6]!.update!;
     expect(updateCall).toEqual({
       actionId: update.id,
       collection: POPFEED.listItem,
@@ -141,8 +142,8 @@ describe('executePlan', () => {
       const status = action.kind === 'updateListItem' ? 'updated' : 'created';
       expect(recorder.states.get(action.id)).toEqual({ status });
     }
-    expect(progress[0]).toEqual([0, 21]);
-    expect(progress.at(-1)).toEqual([21, 21]);
+    expect(progress[0]).toEqual([0, 23]);
+    expect(progress.at(-1)).toEqual([23, 23]);
   });
 
   test('retries transient failures with backoff before reporting success', async () => {
@@ -166,7 +167,7 @@ describe('executePlan', () => {
     expect(result.aborted).toBe(false);
     expect(delays.slice(0, 2)).toEqual([500, 1500]);
     expect([...recorder.states.values()].every((state) => state.status === 'created')).toBe(true);
-    // Two batches (lists, then other creates) and three attempts per batch.
+    // Two batches (lists, then everything else) and three attempts per batch.
     expect(api.calls).toHaveLength(6);
   });
 
@@ -282,7 +283,7 @@ describe('executePlan', () => {
     });
 
     expect(result.aborted).toBe(false);
-    // Two batches (lists, then other creates), three attempts each.
+    // Two batches, three attempts each.
     expect(api.calls).toHaveLength(6);
     expect(delays).toEqual([500, 1500, 500, 1500]);
     expect([...recorder.states.values()].every((state) => state.status === 'failed' && state.error === 'Failed to fetch')).toBe(true);

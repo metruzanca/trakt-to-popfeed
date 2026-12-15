@@ -40,6 +40,7 @@ function statBreakdown(plan: ImportPlan): string {
   const parts: string[] = [];
   const { createsByKind } = plan.stats;
   if (createsByKind.createList) parts.push(`${createsByKind.createList} ${createsByKind.createList === 1 ? 'list' : 'lists'}`);
+  if (createsByKind.createLog) parts.push(`${createsByKind.createLog} show ${createsByKind.createLog === 1 ? 'log' : 'logs'}`);
   if (createsByKind.createListItem) parts.push(`${createsByKind.createListItem} list ${createsByKind.createListItem === 1 ? 'item' : 'items'}`);
   if (createsByKind.createReview) parts.push(`${createsByKind.createReview} ${createsByKind.createReview === 1 ? 'review' : 'reviews'}`);
   if (createsByKind.createNote) parts.push(`${createsByKind.createNote} ${createsByKind.createNote === 1 ? 'note' : 'notes'}`);

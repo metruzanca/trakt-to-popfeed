@@ -66,15 +66,16 @@ export async function listAllRecords(
   return records;
 }
 
-/** Loads the four Popfeed collections the planner reconciles against. */
+/** Loads the Popfeed collections the planner reconciles against. */
 export async function loadExistingState(client: Client, repo: string): Promise<ExistingState> {
-  const [lists, items, reviews, notes] = await Promise.all([
+  const [lists, items, logs, reviews, notes] = await Promise.all([
     listAllRecords(client, repo, POPFEED.list),
     listAllRecords(client, repo, POPFEED.listItem),
+    listAllRecords(client, repo, POPFEED.log),
     listAllRecords(client, repo, POPFEED.review),
     listAllRecords(client, repo, POPFEED.note),
   ]);
-  return { lists, items, reviews, notes };
+  return { lists, items, logs, reviews, notes };
 }
 
 /** Browser transport for executePlan: batched creates and compare-and-swap updates. */

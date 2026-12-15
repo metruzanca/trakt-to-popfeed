@@ -20,7 +20,7 @@ function rec(collection: string, rkey: string, value: Record<string, unknown>): 
 }
 
 function emptyState(): ExistingState {
-  return { lists: [], items: [], reviews: [], notes: [] };
+  return { lists: [], items: [], logs: [], reviews: [], notes: [] };
 }
 
 function planFor(exported: NormalizedExport, state: ExistingState) {
@@ -118,15 +118,46 @@ describe('buildImportPlan on a fresh account', () => {
 
   test('creates all lists, list items, reviews, and notes', () => {
     expect(plan.stats).toEqual({
-      creates: 20,
+      creates: 22,
       updates: 0,
       skipped: 0,
-      createsByKind: { createList: 6, createListItem: 9, createReview: 4, createNote: 1 },
+      createsByKind: { createList: 6, createListItem: 9, createLog: 2, createReview: 4, createNote: 1 },
       addedEpisodes: 0,
     });
     expect(plan.actions.every((action) => action.uri.startsWith(`at://${DID}/`))).toBe(true);
     expect(plan.actions.every((action) => action.kind !== 'updateListItem')).toBe(true);
-    expect(plan.actions.some((action) => String(action.record.$type).endsWith('.log'))).toBe(false);
+  });
+
+  test('backfills historical show logs unless a review covers the show, and links them from new items', () => {
+    const logs = plan.actions.filter((action) => action.kind === 'createLog');
+    expect(logs.map((action) => action.title)).toEqual(['Alpha Show', 'Gamma Show']);
+    expect(logs.map((action) => action.group)).toEqual(['Watched logs', 'Watched logs']);
+
+    const alphaLog = logs.find((action) => action.title === 'Alpha Show')!;
+    expect(alphaLog.record).toEqual({
+      $type: POPFEED.log,
+      creativeWorkType: 'tv_show',
+      identifiers: { tmdbId: '100', imdbId: 'tt100' },
+      title: 'Alpha Show',
+      createdAt: '2025-01-01T00:00:00.000Z',
+      experiencedOn: '2024-06-10',
+      historical: true,
+      isRevisit: false,
+    });
+    // Logs are written without artwork blobs so the importer needs no blob scope.
+    expect(alphaLog.record.poster).toBeUndefined();
+    expect(alphaLog.record.backdrop).toBeUndefined();
+
+    const gammaLog = logs.find((action) => action.title === 'Gamma Show')!;
+    expect(gammaLog.record.experiencedOn).toBe('2024-06-02');
+
+    const showItems = plan.actions.filter(
+      (action) => action.kind === 'createListItem' && action.record.creativeWorkType === 'tv_show' && action.group !== 'Favorites' && !action.group.includes('Watchlist'),
+    );
+    expect(showItems.find((action) => action.title === 'Alpha Show')!.record.sourceLogUri).toBe(alphaLog.uri);
+    expect(showItems.find((action) => action.title === 'Gamma Show')!.record.sourceLogUri).toBe(gammaLog.uri);
+    // Beta Show gets a review from its Trakt rating, so it needs no log.
+    expect(showItems.find((action) => action.title === 'Beta Show')!.record.sourceLogUri).toBeUndefined();
   });
 
   test('puts comments into the rated review or a separate note', () => {
@@ -334,6 +365,7 @@ describe('buildImportPlan against an existing Popfeed library', () => {
       rec(POPFEED.list, 'l_swl', { $type: POPFEED.list, name: 'Show Watchlist', listType: 'tv_show_watchlist' }),
       rec(POPFEED.list, 'l_fav', { $type: POPFEED.list, name: 'Favorites', listType: 'default' }),
     ],
+    logs: [],
     items: [
       // Already watched movie, matched by IMDb even though TMDb would also match.
       rec(POPFEED.listItem, 'i1', {
@@ -556,15 +588,173 @@ describe('buildImportPlan against an existing Popfeed library', () => {
     });
   });
 
+  test('adds historical logs for existing watched shows without a log or review', () => {
+    const logs = pick((action) => action.kind === 'createLog');
+    expect(logs.map((action) => action.title)).toEqual([
+      'PDS Ahead Show',
+      'Watchlisted Show',
+      'New Complete Show',
+      'New Ongoing Show',
+      'Empty Existing Show',
+    ]);
+    expect(logs.every((action) => action.record.historical === true)).toBe(true);
+    expect(logs.every((action) => action.record.creativeWorkType === 'tv_show')).toBe(true);
+    // Episode Merge Show has a Trakt rating that creates a review, so no log.
+    expect(logs.some((action) => action.title === 'Episode Merge Show')).toBe(false);
+
+    const pdsAheadLog = logs.find((action) => action.title === 'PDS Ahead Show')!;
+    expect(pdsAheadLog.record).toMatchObject({
+      identifiers: { tmdbId: '20' },
+      experiencedOn: '2024-01-01',
+      createdAt: '2025-01-01T00:00:00.000Z',
+    });
+
+    // New and updated items created alongside a log point at it with sourceLogUri.
+    const newComplete = pick((action) => action.kind === 'createListItem' && action.title === 'New Complete Show')[0]!;
+    expect(newComplete.record.sourceLogUri).toBe(logs.find((action) => action.title === 'New Complete Show')!.uri);
+    const newOngoing = pick((action) => action.kind === 'createListItem' && action.title === 'New Ongoing Show')[0]!;
+    expect(newOngoing.record.sourceLogUri).toBe(logs.find((action) => action.title === 'New Ongoing Show')!.uri);
+    const movedShow = pick((action) => action.kind === 'updateListItem' && action.movedFrom === 'Show Watchlist')[0]!;
+    expect(movedShow.record.sourceLogUri).toBe(logs.find((action) => action.title === 'Watchlisted Show')!.uri);
+    const emptyExisting = pick((action) => action.kind === 'updateListItem' && action.title === 'Empty Existing Show')[0]!;
+    expect(emptyExisting.record.sourceLogUri).toBe(logs.find((action) => action.title === 'Empty Existing Show')!.uri);
+  });
+
   test('summarises work accurately', () => {
     expect(plan.stats).toEqual({
-      creates: 5 + 2 + 2,
+      creates: 5 + 5 + 2 + 2,
       updates: 4,
       skipped: plan.skipped.length,
-      createsByKind: { createList: 0, createListItem: 5, createReview: 2, createNote: 2 },
+      createsByKind: { createList: 0, createListItem: 5, createLog: 5, createReview: 2, createNote: 2 },
       addedEpisodes: 4,
     });
     expect(plan.stats.skipped).toBe(plan.skipped.length);
+  });
+});
+
+describe('show log reconciliation', () => {
+  const show = (tmdbId: string, title: string): NormalizedExport['watchedShows'][number] => ({
+    target: { kind: 'tv_show', identifiers: { tmdbId }, title, identity: `tv_show:tmdb:${tmdbId}`, tmdbId },
+    airedEpisodes: 4,
+    episodes: [{ seasonNumber: 1, episodeNumber: 1, tmdbId: `${tmdbId}1` }],
+    firstWatchedAt: '2024-03-01T00:00:00.000Z',
+    lastWatchedAt: '2024-03-02T00:00:00.000Z',
+    plays: 1,
+  });
+
+  test('does not duplicate a log or review that already exists, and keeps existing list items untouched', () => {
+    const exported = emptyExport({
+      watchedShows: [show('1', 'Has Log'), show('2', 'Has Review'), show('3', 'Needs Log'), show('4', 'Rated Show')],
+      ratings: [{ target: { kind: 'tv_show', identifiers: { tmdbId: '4' }, title: 'Rated Show', identity: 'tv_show:tmdb:4', tmdbId: '4' }, rating: 9 }],
+    });
+    const existing: ExistingState = {
+      lists: [
+        rec(POPFEED.list, 'l_ws', { $type: POPFEED.list, name: 'Watched Shows', listType: 'watched_tv_shows' }),
+        rec(POPFEED.list, 'l_cw', { $type: POPFEED.list, name: 'Currently Watching Shows', listType: 'currently_watching_tv_shows' }),
+      ],
+      items: [
+        rec(POPFEED.listItem, 'i1', {
+          $type: POPFEED.listItem,
+          listUri: `at://${DID}/${POPFEED.list}/l_ws`,
+          listType: 'watched_tv_shows',
+          creativeWorkType: 'tv_show',
+          identifiers: { tmdbId: '1' },
+          title: 'Has Log',
+          addedAt: '2024-03-02T00:00:00.000Z',
+          watchedEpisodes: [{ seasonNumber: 1, episodeNumber: 1, tmdbId: '11' }],
+        }),
+        rec(POPFEED.listItem, 'i2', {
+          $type: POPFEED.listItem,
+          listUri: `at://${DID}/${POPFEED.list}/l_cw`,
+          listType: 'currently_watching_tv_shows',
+          creativeWorkType: 'tv_show',
+          identifiers: { tmdbId: '2' },
+          title: 'Has Review',
+          addedAt: '2024-03-02T00:00:00.000Z',
+          watchedEpisodes: [{ seasonNumber: 1, episodeNumber: 1, tmdbId: '21' }],
+        }),
+        rec(POPFEED.listItem, 'i3', {
+          $type: POPFEED.listItem,
+          listUri: `at://${DID}/${POPFEED.list}/l_cw`,
+          listType: 'currently_watching_tv_shows',
+          creativeWorkType: 'tv_show',
+          identifiers: { tmdbId: '3' },
+          title: 'Needs Log',
+          addedAt: '2024-03-02T00:00:00.000Z',
+          watchedEpisodes: [{ seasonNumber: 1, episodeNumber: 1, tmdbId: '31' }],
+        }),
+      ],
+      logs: [
+        rec(POPFEED.log, 'g1', {
+          $type: POPFEED.log,
+          creativeWorkType: 'tv_show',
+          identifiers: { tmdbId: '1' },
+          title: 'Has Log',
+          createdAt: '2024-03-03T00:00:00.000Z',
+          experiencedOn: '2024-03-02',
+        }),
+      ],
+      reviews: [
+        rec(POPFEED.review, 'r2', {
+          $type: POPFEED.review,
+          creativeWorkType: 'tv_show',
+          identifiers: { tmdbId: '2' },
+          title: 'Has Review',
+          rating: 8,
+          createdAt: '2024-03-03T00:00:00.000Z',
+        }),
+      ],
+      notes: [],
+    };
+
+    const plan = planFor(exported, existing);
+    const logs = plan.actions.filter((action) => action.kind === 'createLog');
+    // Needs Log gets a log; Rated Show gets a review instead.
+    expect(logs.map((action) => action.title)).toEqual(['Needs Log']);
+    expect(plan.actions.filter((action) => action.kind === 'createReview').map((action) => action.title)).toEqual(['Rated Show']);
+    // The three existing shows are untouched (no list item rewrites). Rated Show
+    // is not in the library yet, so it gets a new list item alongside its review.
+    expect(plan.actions.filter((action) => action.kind === 'updateListItem')).toEqual([]);
+    expect(plan.actions.filter((action) => action.kind === 'createListItem').map((action) => action.title)).toEqual([
+      'Rated Show',
+    ]);
+    expect(logs.some((action) => action.title === 'Needs Log')).toBe(true);
+    expect(logs.some((action) => action.title === 'Rated Show')).toBe(false);
+
+    // A second run after the log exists plans no more logs.
+    const after: ExistingState = {
+      ...existing,
+      logs: [
+        ...existing.logs,
+        rec(POPFEED.log, 'g3', { ...logs[0]!.record }),
+        rec(POPFEED.log, 'g4', {
+          $type: POPFEED.log,
+          creativeWorkType: 'tv_show',
+          identifiers: { tmdbId: '4' },
+          title: 'Rated Show',
+          createdAt: '2024-03-03T00:00:00.000Z',
+          experiencedOn: '2024-03-02',
+        }),
+      ],
+      reviews: [
+        ...existing.reviews,
+        rec(POPFEED.review, 'r4', {
+          $type: POPFEED.review,
+          creativeWorkType: 'tv_show',
+          identifiers: { tmdbId: '4' },
+          title: 'Rated Show',
+          rating: 9,
+          createdAt: '2024-03-03T00:00:00.000Z',
+        }),
+      ],
+    };
+    const second = buildImportPlan(exported, after, {
+      did: DID,
+      now: '2025-01-01T00:00:00.000Z',
+      nextRkey: counterRkeys(),
+    });
+    expect(second.actions.filter((action) => action.kind === 'createLog')).toEqual([]);
+    expect(second.actions.filter((action) => action.kind === 'createReview')).toEqual([]);
   });
 });
 

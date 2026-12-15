@@ -309,6 +309,10 @@ function plural(count: number, singular: string, pluralForm = `${singular}s`): s
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
 
+function dateOnly(iso: string): string {
+  return iso.slice(0, 10);
+}
+
 function graphemeLength(text: string): number {
   try {
     const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
@@ -361,6 +365,20 @@ export function buildImportPlan(exported: NormalizedExport, existing: ExistingSt
     const rec = findExistingList(def);
     if (rec) existingResolved.set(key, { key, def, uri: rec.uri, isNew: false, existing: rec });
   }
+
+  const existingReviews = existing.reviews
+    .map((rec) => ({ rec, work: parseWork(rec.value) }))
+    .filter((entry): entry is { rec: RepoRecord; work: ParsedWork } => entry.work != null);
+  const existingLogs = existing.logs
+    .map((rec) => ({ rec, work: parseWork(rec.value) }))
+    .filter((entry): entry is { rec: RepoRecord; work: ParsedWork } => entry.work != null);
+  const existingNotes: ExistingTextRecord[] = existing.notes
+    .map((rec) => {
+      const work = parseWork(rec.value);
+      const text = asString(asRecord(rec.value)?.text) ?? '';
+      return work ? { rec, work, text } : null;
+    })
+    .filter((entry): entry is ExistingTextRecord => entry != null);
 
   const resolved = new Map<ListKey, ResolvedList>();
   const listCreates: PlannedAction[] = [];
@@ -504,6 +522,53 @@ export function buildImportPlan(exported: NormalizedExport, existing: ExistingSt
     });
   }
 
+  // 0. Backfilled show logs. Popfeed treats a show as experienced when it has
+  // a show-level log or review, even if the item sits in Currently Watching
+  // Shows. Historical logs record the last watch date without emitting new
+  // feed activity. Shows already covered by an existing log/review, or by a
+  // review created from a Trakt rating, do not need one.
+  const plannedShowReviewIdentities = new Set<string>();
+  for (const rating of exported.ratings) {
+    if (rating.target.kind !== 'tv_show') continue;
+    if (existingReviews.some((entry) => matchesWork(entry.work, rating.target))) continue;
+    plannedShowReviewIdentities.add(rating.target.identity);
+  }
+
+  const logCreates: PlannedAction[] = [];
+  const showLogByWork = new Map<string, PlannedAction>();
+  for (const show of exported.watchedShows) {
+    const target = show.target;
+    const hasExistingLog = existingLogs.some((entry) => matchesWork(entry.work, target));
+    const hasExistingReview = existingReviews.some((entry) => matchesWork(entry.work, target));
+    const hasPlannedReview = plannedShowReviewIdentities.has(target.identity);
+    if (hasExistingLog || hasExistingReview || hasPlannedReview) continue;
+    const experiencedOn = dateOnly(show.lastWatchedAt ?? show.firstWatchedAt ?? nowIso);
+    const rkey = nextRkey();
+    const record: Record<string, unknown> = {
+      $type: POPFEED.log,
+      creativeWorkType: 'tv_show',
+      identifiers: target.identifiers,
+      title: target.title,
+      createdAt: nowIso,
+      experiencedOn,
+      // Tell Popfeed this is backfilled history, not a new activity event.
+      historical: true,
+      isRevisit: false,
+    };
+    const action = createAction(
+      'createLog',
+      POPFEED.log,
+      rkey,
+      'Watched logs',
+      target.title,
+      record,
+      'Backfilled show log',
+      `Watched ${experiencedOn}`,
+    );
+    logCreates.push(action);
+    showLogByWork.set(target.identity, action);
+  }
+
   // 1. Watched movies.
   for (const movie of exported.watchedMovies) {
     const target = movie.target;
@@ -536,6 +601,7 @@ export function buildImportPlan(exported: NormalizedExport, existing: ExistingSt
   // Watching Shows using the aired episode count; existing items never move.
   for (const show of exported.watchedShows) {
     const target = show.target;
+    const plannedLog = showLogByWork.get(target.identity);
     const complete = isCompleteShow(show);
     const targetKey: ListKey = complete ? 'watched_tv_shows' : 'currently_watching_tv_shows';
 
@@ -546,6 +612,7 @@ export function buildImportPlan(exported: NormalizedExport, existing: ExistingSt
         const listName = existingListName(watchedHit);
         const record = cloneRecord(watchedHit.rec.value);
         record.watchedEpisodes = union.merged;
+        if (plannedLog && !record.sourceLogUri) record.sourceLogUri = plannedLog.uri;
         updateFromExisting(
           watchedHit,
           record,
@@ -575,6 +642,7 @@ export function buildImportPlan(exported: NormalizedExport, existing: ExistingSt
       record.listUri = list.uri;
       record.listType = list.def.listType;
       record.watchedEpisodes = union.merged;
+      if (plannedLog && !record.sourceLogUri) record.sourceLogUri = plannedLog.uri;
       if (complete && !record.completedAt && show.lastWatchedAt) record.completedAt = show.lastWatchedAt;
       const episodeText = union.added > 0 ? ` and add ${plural(union.added, 'episode')}` : '';
       updateFromExisting(watchlistHit, record, `Move from Show Watchlist to ${list.def.name}${episodeText}`, {
@@ -592,6 +660,7 @@ export function buildImportPlan(exported: NormalizedExport, existing: ExistingSt
     const extra: Record<string, unknown> = {
       ...(show.firstWatchedAt ? { startedAt: show.firstWatchedAt } : {}),
       watchedEpisodes: newShowEpisodes(show),
+      ...(plannedLog ? { sourceLogUri: plannedLog.uri } : {}),
       ...(complete && show.lastWatchedAt ? { completedAt: show.lastWatchedAt } : {}),
     };
     const record = listRecordForNewItem(list.uri, list.def.listType, target, addedAt, extra);
@@ -656,17 +725,6 @@ export function buildImportPlan(exported: NormalizedExport, existing: ExistingSt
     group.push(comment);
     commentsByTarget.set(comment.target.identity, group);
   }
-
-  const existingReviews = existing.reviews
-    .map((rec) => ({ rec, work: parseWork(rec.value) }))
-    .filter((entry): entry is { rec: RepoRecord; work: ParsedWork } => entry.work != null);
-  const existingNotes: ExistingTextRecord[] = existing.notes
-    .map((rec) => {
-      const work = parseWork(rec.value);
-      const text = asString(asRecord(rec.value)?.text) ?? '';
-      return work ? { rec, work, text } : null;
-    })
-    .filter((entry): entry is ExistingTextRecord => entry != null);
 
   const consumedComments = new Set<CommentEntry>();
   const reviewCreates: PlannedAction[] = [];
@@ -760,11 +818,12 @@ export function buildImportPlan(exported: NormalizedExport, existing: ExistingSt
     );
   }
 
-  const actions = [...listCreates, ...creates, ...updates, ...reviewCreates, ...noteCreates];
+  const actions = [...listCreates, ...logCreates, ...creates, ...updates, ...reviewCreates, ...noteCreates];
 
   const createsByKind: Record<CreateActionKind, number> = {
     createList: 0,
     createListItem: 0,
+    createLog: 0,
     createReview: 0,
     createNote: 0,
   };
